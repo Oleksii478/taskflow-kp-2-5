@@ -1,5 +1,5 @@
 {
-  "name": "taskflow-api-kp-2-13",
+  "name": "taskflow-api-kp-2-14",
   "main": "src/index.js",
   "compatibility_date": "2026-10-16",
   "d1_databases": [
@@ -9,5 +9,8 @@
       "database_id": "31c1ce6c-f1b9-4a35-8aa4-50d2772a2f07",
       "migrations_dir": "migrations"
     }
+  ],
+  "compatibility_flags": [
+    "nodejs_compat"
   ]
 }

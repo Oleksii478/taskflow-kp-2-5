@@ -15,5 +15,5 @@ export default defineConfig({
     },
     workbox: { navigateFallback: '/index.html', globPatterns: ['**/*.{html,js,css,png,svg,ico,woff2}'], cleanupOutdatedCaches: true }
   })],
-  server: { host: '0.0.0.0', port: 5173 }
+  server: { proxy: { '/api': 'http://127.0.0.1:8787' }, host: '0.0.0.0', port: 5173 }
 });

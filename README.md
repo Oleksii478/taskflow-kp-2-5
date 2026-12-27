@@ -1,54 +1,33 @@
-# TaskFlow — КП 2.13, D1 CRUD
+# TaskFlow — КП 2.14, автентифікація
 
-Робоча гілка kp-2-13-d1. Навчальний CRUD API запускається локально.
-Хмарну D1 taskflow-db створено, binding DB налаштовано у taskflow-api/wrangler.jsonc.
-Локальна міграція створює projects і tasks. Хмарна база та локальна база мають окремі дані.
+Гілка practical-11-auth продовжує КП 2.13. Версія призначена для локального навчання.
 
 ## Запуск
 
-У корені репозиторію
+У корені виконайте npm ci, npm run db:migrate і npm run api:dev.
+В іншому терміналі виконайте npm run dev -- --host 127.0.0.1 --port 5173 --strictPort.
+Відкрийте http://127.0.0.1:5173/ та зареєструйте навчальний акаунт із тестовим паролем від 12 символів.
 
-~~~sh
-npm ci
-npm run db:migrate
-npm run api:dev
-~~~
+## Зміни
 
-В іншому терміналі
+- Міграція 0002_auth.sql додає users, sessions та owner_id.
+- Наявний projectId перейменовано на project_id зі збереженням даних.
+- Текстові UUID, createdAt та updatedAt попередньої схеми збережено.
+- Сервер використовує scrypt N=16384, r=8, p=5 зі сіллю, SHA-256 для випадкових токенів і сесії на 8 годин.
+- CRUD перевіряє owner_id із серверної сесії. Записи з owner_id = NULL залишаються поза приватними списками.
+- Видалення проєкту із завданнями повертає 409.
+- Клієнт зберігає токен у sessionStorage, відновлює сесію через /api/auth/me й очищує стан після 401.
+- AppBeforeAuth.vue зберігає попередню оболонку. Попередні сторінки, Pinia та IndexedDB збережено у проєкті.
+- Vite proxy передає /api на локальний Worker. Приватні відповіді мають Cache-Control: no-store.
 
-~~~sh
-npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
-~~~
+## API
 
-Відкрийте http://127.0.0.1:5173 і перейдіть за посиланням «Серверні дані D1».
-Порт API — 8787. Значення VITE_API_URL можна задати у .env.local.
-Локальна база зберігається в taskflow-api/.wrangler/state.
-Для повторного перегляду збережених даних запускайте Worker із тією самою конфігурацією.
+POST /api/auth/register — реєстрація, HTTP 201.
+POST /api/auth/login — вхід, HTTP 200.
+GET /api/auth/me — чинна сесія.
+POST /api/auth/logout — відкликання сесії.
+GET / POST / PUT / DELETE /api/tasks та /api/projects — приватні ресурси власника.
 
-## Маршрути
-
-GET /api/health перевіряє SELECT 1 і повертає database: connected.
-Для /api/projects та /api/tasks реалізовано GET, POST, GET /:id, PUT /:id, DELETE /:id.
-POST повертає 201, PUT — 200, DELETE — 204.
-Помилки мають коди 400, 404, 405, 415 або 500.
-
-Приклад завдання
-
-~~~json
-{"title":"Перевірити D1","description":"","status":"done","priority":"high","projectId":null}
-~~~
-
-Статуси серверних даних — todo, in_progress, done.
-Видалення проєкту зберігає завдання з projectId = null.
-
-## Додаткові завдання
-
-GET /api/tasks?status=done — параметризований фільтр за статусом.
-GET /api/tasks?q=D1 — параметризований пошук за частиною назви.
-Обидва параметри можна поєднувати.
-
-## Перевірка
-
-npm run build збирає клієнт. npm run api:build перевіряє збірку Worker.
-CRUD перевірено з локальною D1, включно з перезапуском Worker.
-До публікації CRUD потрібен контроль доступу згідно з умовами практичної.
+Публікація й production-захист належать наступному етапу.
+Для production потрібні HTTPS, захист від XSS, HttpOnly/Secure cookies із CSRF-захистом,
+обмеження частоти входів та аудит. Тестові токени, паролі й локальна D1 виключені з Git.
