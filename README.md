@@ -1,49 +1,54 @@
-# TaskFlow — КП 2.12
+# TaskFlow — КП 2.13, D1 CRUD
 
-Продовження КП 2.10 з REST API Cloudflare Workers. Клієнт розміщено в корені,
-окремий серверний проєкт — у taskflow-api.
+Робоча гілка kp-2-13-d1. Навчальний CRUD API запускається локально.
+Хмарну D1 taskflow-db створено, binding DB налаштовано у taskflow-api/wrangler.jsonc.
+Локальна міграція створює projects і tasks. Хмарна база та локальна база мають окремі дані.
 
 ## Запуск
 
-Виконайте npm ci в корені. Запустіть npm run api:dev у першому терміналі,
-npm run dev — у другому. Відкрийте http://localhost:5173.
-Перейдіть до «Про застосунок» і натисніть «Перевірити REST API».
+У корені репозиторію
 
-У development клієнт використовує http://localhost:8787.
-У production — https://taskflow-api-kp-2-12.minkevicoleksij-7ec.workers.dev.
-Змінна VITE_TASKFLOW_API_URL перевизначає адресу.
-
-## Контракт API
-
-| Метод | Шлях | Відповідь |
-| --- | --- | --- |
-| GET | /api/health | 200, status і service |
-| GET | /api/tasks | 200, data і total; фільтри status та q |
-| GET | /api/tasks/{id} | 200, data або 404 |
-| POST | /api/tasks/validate | 200 і normalized, або 400 / 422 |
-| OPTIONS | /api/... | 204 для дозволеного origin, 403 для стороннього |
-
-Приклад JSON для POST
-
-~~~json
-{"title":"Перевірити HTTP API","status":"todo","priority":"high"}
+~~~sh
+npm ci
+npm run db:migrate
+npm run api:dev
 ~~~
 
-Відповідь має valid: true і normalized з обрізаними пробілами та значеннями
-за замовчуванням. Назва — 1–120 символів, опис — до 500.
-Статуси — todo, progress, done. Пріоритети — low, medium, high.
-Помилка валідації повертає 422 і fields. Некоректний JSON або масив повертає 400.
-Невідомий маршрут — 404, непідтримуваний метод — 405 із заголовком Allow.
+В іншому терміналі
 
-API містить три демонстраційні завдання. POST перевіряє дані без запису.
-CORS дозволяє localhost:5173, 127.0.0.1:5173 та production-клієнт.
-Запити не змінюють локальні завдання Pinia та IndexedDB.
+~~~sh
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+~~~
 
-## Збірка та публікація
+Відкрийте http://127.0.0.1:5173 і перейдіть за посиланням «Серверні дані D1».
+Порт API — 8787. Значення VITE_API_URL можна задати у .env.local.
+Локальна база зберігається в taskflow-api/.wrangler/state.
+Для повторного перегляду збережених даних запускайте Worker із тією самою конфігурацією.
 
-npm run build — збірка клієнта.
-npm run api:build — перевірка Worker без публікації.
-npm run api:deploy — публікація Worker після входу Wrangler.
+## Маршрути
 
-Клієнт — https://taskflow-kp-2-5.minkevicoleksij-7ec.workers.dev/
-API — https://taskflow-api-kp-2-12.minkevicoleksij-7ec.workers.dev/api/health
+GET /api/health перевіряє SELECT 1 і повертає database: connected.
+Для /api/projects та /api/tasks реалізовано GET, POST, GET /:id, PUT /:id, DELETE /:id.
+POST повертає 201, PUT — 200, DELETE — 204.
+Помилки мають коди 400, 404, 405, 415 або 500.
+
+Приклад завдання
+
+~~~json
+{"title":"Перевірити D1","description":"","status":"done","priority":"high","projectId":null}
+~~~
+
+Статуси серверних даних — todo, in_progress, done.
+Видалення проєкту зберігає завдання з projectId = null.
+
+## Додаткові завдання
+
+GET /api/tasks?status=done — параметризований фільтр за статусом.
+GET /api/tasks?q=D1 — параметризований пошук за частиною назви.
+Обидва параметри можна поєднувати.
+
+## Перевірка
+
+npm run build збирає клієнт. npm run api:build перевіряє збірку Worker.
+CRUD перевірено з локальною D1, включно з перезапуском Worker.
+До публікації CRUD потрібен контроль доступу згідно з умовами практичної.
