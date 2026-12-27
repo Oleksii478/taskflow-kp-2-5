@@ -1,30 +1,49 @@
-# TaskFlow — КП 2.10 (IndexedDB)
+# TaskFlow — КП 2.12
 
-Продовження КП 2.9: Vue 3, Framework7, Vite, PWA, Pinia та idb.
+Продовження КП 2.10 з REST API Cloudflare Workers. Клієнт розміщено в корені,
+окремий серверний проєкт — у taskflow-api.
 
 ## Запуск
 
-```bash
-npm install
-npm run dev
-```
+Виконайте npm ci в корені. Запустіть npm run api:dev у першому терміналі,
+npm run dev — у другому. Відкрийте http://localhost:5173.
+Перейдіть до «Про застосунок» і натисніть «Перевірити REST API».
 
-## Перевірка збірки
+У development клієнт використовує http://localhost:8787.
+У production — https://taskflow-api-kp-2-12.minkevicoleksij-7ec.workers.dev.
+Змінна VITE_TASKFLOW_API_URL перевизначає адресу.
 
-```bash
-npm run build
-```
+## Контракт API
 
-## Реалізовано
+| Метод | Шлях | Відповідь |
+| --- | --- | --- |
+| GET | /api/health | 200, status і service |
+| GET | /api/tasks | 200, data і total; фільтри status та q |
+| GET | /api/tasks/{id} | 200, data або 404 |
+| POST | /api/tasks/validate | 200 і normalized, або 400 / 422 |
+| OPTIONS | /api/... | 204 для дозволеного origin, 403 для стороннього |
 
-- Pinia-сховища `tasks` і `projects` (state, getters, actions)
-- Каталог проєктів: Загальні, Навчання, Особисті; створення нового
-- Проєкт в картці та формі завдання, фільтрація за проєктом
-- CRUD, пошук, фільтрація, сортування, швидкий фільтр «Тільки невиконані»
-- Спільні статистика й дані між головною сторінкою та сторінкою завдань
-- PWA-збірка через Vite
+Приклад JSON для POST
 
-Завдання й проєкти відновлюються з IndexedDB після F5. Дані прив’язані до адреси сайту та профілю браузера. Пошук і фільтри скидаються після F5. Після першого онлайн-запуску Service Worker дозволяє відкрити PWA без мережі.
+~~~json
+{"title":"Перевірити HTTP API","status":"todo","priority":"high"}
+~~~
 
-GitHub: https://github.com/Oleksii478/taskflow-kp-2-5
-Cloudflare: https://taskflow-kp-2-5.minkevicoleksij-7ec.workers.dev
+Відповідь має valid: true і normalized з обрізаними пробілами та значеннями
+за замовчуванням. Назва — 1–120 символів, опис — до 500.
+Статуси — todo, progress, done. Пріоритети — low, medium, high.
+Помилка валідації повертає 422 і fields. Некоректний JSON або масив повертає 400.
+Невідомий маршрут — 404, непідтримуваний метод — 405 із заголовком Allow.
+
+API містить три демонстраційні завдання. POST перевіряє дані без запису.
+CORS дозволяє localhost:5173, 127.0.0.1:5173 та production-клієнт.
+Запити не змінюють локальні завдання Pinia та IndexedDB.
+
+## Збірка та публікація
+
+npm run build — збірка клієнта.
+npm run api:build — перевірка Worker без публікації.
+npm run api:deploy — публікація Worker після входу Wrangler.
+
+Клієнт — https://taskflow-kp-2-5.minkevicoleksij-7ec.workers.dev/
+API — https://taskflow-api-kp-2-12.minkevicoleksij-7ec.workers.dev/api/health
