@@ -1,9 +1,19 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "taskflow-kp-2-5",
+  "main": "taskflow-api/src/index.js",
   "compatibility_date": "2026-10-16",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "taskflow-db",
+    "database_id": "31c1ce6c-f1b9-4a35-8aa4-50d2772a2f07",
+    "migrations_dir": "taskflow-api/migrations"
+  }]
 }

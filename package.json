@@ -1,5 +1,5 @@
 {
-  "name": "taskflow-kp-2-14",
+  "name": "taskflow-kp-2-15",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -8,10 +8,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
-    "api:dev": "wrangler dev --config taskflow-api/wrangler.jsonc --port 8787",
-    "api:build": "wrangler deploy --config taskflow-api/wrangler.jsonc --dry-run",
-    "api:deploy": "wrangler deploy --config taskflow-api/wrangler.jsonc",
-    "db:migrate": "wrangler d1 migrations apply taskflow-db --local --config taskflow-api/wrangler.jsonc"
+    "api:dev": "wrangler dev --port 8787",
+    "api:build": "wrangler deploy --dry-run",
+    "api:deploy": "wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply taskflow-db --local",
+    "test": "node --test test/status.test.js"
   },
   "dependencies": {
     "@vue/devtools-api": "^8.0.3",

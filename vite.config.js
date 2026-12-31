@@ -13,7 +13,7 @@ export default defineConfig({
         { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
       ]
     },
-    workbox: { navigateFallback: '/index.html', globPatterns: ['**/*.{html,js,css,png,svg,ico,woff2}'], cleanupOutdatedCaches: true }
+    workbox: { navigateFallback: '/index.html', navigateFallbackDenylist: [/^\/api(?:\/|$)/], globPatterns: ['**/*.{html,js,css,png,svg,ico,woff2}'], cleanupOutdatedCaches: true }
   })],
   server: { proxy: { '/api': 'http://127.0.0.1:8787' }, host: '0.0.0.0', port: 5173 }
 });

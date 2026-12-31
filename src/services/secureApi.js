@@ -4,8 +4,7 @@ export const session = {
   set: token => sessionStorage.setItem(key, token),
   clear: () => sessionStorage.removeItem(key),
 };
-export async function api(path, method = 'GET', data) {
-  const token = session.get();
+export async function api(path, method = 'GET', data, token = session.get()) {
   const response = await fetch(`/api${path}`, {
     method,
     cache: 'no-store',
@@ -20,7 +19,7 @@ export async function api(path, method = 'GET', data) {
   if (!response.ok) {
     const error = new Error(result.error ?? 'Request failed');
     error.status = response.status;
-    if (response.status === 401 && !path.startsWith('/auth/login')) {
+    if (response.status === 401 && token === session.get() && !path.startsWith('/auth/login')) {
       session.clear();
       window.dispatchEvent(new Event('taskflow:unauthorized'));
     }
