@@ -1,5 +1,5 @@
 {
-  "name": "taskflow-kp-2-15",
+  "name": "taskflow-kp-2-16",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -12,7 +12,9 @@
     "api:build": "wrangler deploy --dry-run",
     "api:deploy": "wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply taskflow-db --local",
-    "test": "node --test test/status.test.js"
+    "test": "node --test tests/conflict-count.test.mjs",
+    "test:api": "node --test test/status.test.js",
+    "local": "wrangler dev --port 8787"
   },
   "dependencies": {
     "@vue/devtools-api": "^8.0.3",

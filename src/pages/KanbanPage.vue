@@ -3,9 +3,11 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { readBoard, enqueue, discard } from '../services/boardDb.js';
 import { syncBoard } from '../services/syncBoard.js';
 import { session } from '../services/secureApi.js';
+import { isStatusConflict } from '../services/statusConflict.js';
 const props = defineProps({ owner: { type: String, required: true } });
 const owner = props.owner;
 const cards = ref([]), pending = ref([]), busy = ref(false), error = ref('');
+const conflictCount = computed(() => pending.value.filter(isStatusConflict).length);
 const columns = [
   { status: 'todo', title: 'Нові' },
   { status: 'in_progress', title: 'У роботі' },
@@ -41,7 +43,7 @@ onUnmounted(() => { active = false; window.removeEventListener('online', synchro
 </script>
 <template>
   <main class="board">
-    <header><h1>Дошка TaskFlow</h1><p aria-live="polite">У черзі: {{ pending.length }}</p>
+    <header><h1>Дошка TaskFlow</h1><p aria-live="polite">У черзі: {{ pending.length }} · Конфліктів: {{ conflictCount }}</p>
       <button :disabled="busy" @click="synchronize">Синхронізувати</button></header>
     <p v-if="error" role="alert">{{ error }}</p>
     <section v-for="edit in pending.filter(item => item.issue)" :key="edit.key" class="issue" role="alert">
